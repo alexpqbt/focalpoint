@@ -33,15 +33,15 @@ export default function QrModal({ qrRef, viewerURL = '', onClose = () => {} }) {
           <canvas ref={qrRef} className="max-w-full h-auto block" />
         </div>
 
-        <div className="flex items-center justify-between w-full bg-blue-50 p-2 rounded text-xs text-blue-700 border border-blue-200 gap-2">
-          <span className="truncate">{viewerURL || 'waiting…'}</span>
+        <div className="flex items-center justify-between w-full bg-blue-50 py-2 px-4 rounded text-xs text-blue-700 border border-blue-200 gap-2">
+          <span className="truncate text-lg font-medium">{viewerURL || 'waiting…'}</span>
           <button
             type="button"
             onClick={copyLink}
             className="bg-blue-600 text-white px-3 py-1 rounded font-medium flex items-center gap-1 shrink-0 cursor-pointer"
           >
             {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-            <span>{copied ? 'Copied' : 'Copy'}</span>
+            <span className="text-lg font-medium">{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </div>
