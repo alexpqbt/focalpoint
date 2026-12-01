@@ -1,3 +1,5 @@
+<img width="1600" height="900" alt="Screenshot (154)" src="https://github.com/user-attachments/assets/448ba58d-68b0-4853-9873-dd2cef857ff2" />
+
 # Focalpoint
 
 A self-contained, browser-based classroom screen broadcasting system designed
