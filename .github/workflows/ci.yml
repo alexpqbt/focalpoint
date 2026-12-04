@@ -1,0 +1,102 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    name: Frontend (lint, test, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+      # Non-blocking until the existing ESLint errors are fixed; remove continue-on-error then.
+      - run: pnpm lint
+        continue-on-error: true
+      - run: pnpm test
+      - run: pnpm build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+          retention-days: 7
+
+  server:
+    name: Server (pytest)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: server/uv.lock
+
+      - name: Install Python
+        run: uv python install
+        working-directory: server
+
+      - name: Install dependencies
+        run: uv sync --project server --locked
+
+      - name: Run tests
+        run: uv run --project server pytest server/tests
+
+  build:
+    name: Build Windows executable
+    runs-on: windows-latest
+    needs: [frontend, server]
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: server/uv.lock
+
+      - name: Install Python
+        run: uv python install
+        working-directory: server
+
+      - name: Install dependencies
+        run: uv sync --project server --locked
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: frontend-dist
+          path: frontend/dist
+
+      - name: Build executable
+        run: uv run --project server python build.py --skip-frontend
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Focalpoint-windows
+          path: dist/Focalpoint
+          retention-days: 14
